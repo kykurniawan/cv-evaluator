@@ -27,15 +27,17 @@ type candidateService struct {
 	storageService storage.Service
 	llmService     llm.Service
 	pdfService     pdf.Service
+	ragService     RAG
 }
 
-func NewCandidateService(fileRepository repository.File, jobRepository repository.Job, storageService storage.Service, llmService llm.Service, pdfService pdf.Service) Candidate {
+func NewCandidateService(fileRepository repository.File, jobRepository repository.Job, storageService storage.Service, llmService llm.Service, pdfService pdf.Service, ragService RAG) Candidate {
 	return &candidateService{
 		fileRepository: fileRepository,
 		jobRepository:  jobRepository,
 		storageService: storageService,
 		llmService:     llmService,
 		pdfService:     pdfService,
+		ragService:     ragService,
 	}
 }
 
@@ -181,16 +183,32 @@ func (s *candidateService) processEvaluation(jobID uint) {
 		return
 	}
 
+	logrus.Info("retrieving context for CV evaluation")
+	cvContext, err := s.ragService.RetrieveContextForCV(ctx, cvText)
+	if err != nil {
+		logrus.WithError(err).WithField("job_id", jobID).Error("failed to retrieve context for CV")
+		s.markJobAsFailed(ctx, job)
+		return
+	}
+
 	logrus.Info("evaluating cv")
-	cvMatchRate, cvFeedback, err := s.llmService.EvaluateCV(ctx, cvText, job.JobTitle)
+	cvMatchRate, cvFeedback, err := s.llmService.EvaluateCV(ctx, cvText, job.JobTitle, cvContext)
 	if err != nil {
 		logrus.WithError(err).WithField("job_id", jobID).Error("failed to evaluate CV")
 		s.markJobAsFailed(ctx, job)
 		return
 	}
 
+	logrus.Info("retrieving context for project evaluation")
+	projectContext, err := s.ragService.RetrieveContextForProject(ctx, projectText)
+	if err != nil {
+		logrus.WithError(err).WithField("job_id", jobID).Error("failed to retrieve context for project")
+		s.markJobAsFailed(ctx, job)
+		return
+	}
+
 	logrus.Info("evaluating project report")
-	projectScore, projectFeedback, err := s.llmService.EvaluateProject(ctx, projectText, job.JobTitle)
+	projectScore, projectFeedback, err := s.llmService.EvaluateProject(ctx, projectText, job.JobTitle, projectContext)
 	if err != nil {
 		logrus.WithError(err).WithField("job_id", jobID).Error("failed to evaluate project")
 		s.markJobAsFailed(ctx, job)

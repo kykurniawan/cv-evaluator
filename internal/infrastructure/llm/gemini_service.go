@@ -40,8 +40,8 @@ type projectEvaluationResponse struct {
 	Feedback string  `json:"feedback"`
 }
 
-func (s *geminiService) EvaluateCV(ctx context.Context, cvText, jobTitle string) (float64, string, error) {
-	prompt := getCVEvaluationPrompt(cvText, jobTitle)
+func (s *geminiService) EvaluateCV(ctx context.Context, cvText, jobTitle, ragContext string) (float64, string, error) {
+	prompt := getCVEvaluationPrompt(cvText, jobTitle, ragContext)
 
 	responseText, err := s.generateWithRetry(ctx, prompt)
 	if err != nil {
@@ -57,8 +57,8 @@ func (s *geminiService) EvaluateCV(ctx context.Context, cvText, jobTitle string)
 	return response.MatchRate, response.Feedback, nil
 }
 
-func (s *geminiService) EvaluateProject(ctx context.Context, reportText, jobTitle string) (float64, string, error) {
-	prompt := getProjectEvaluationPrompt(reportText, jobTitle)
+func (s *geminiService) EvaluateProject(ctx context.Context, reportText, jobTitle, ragContext string) (float64, string, error) {
+	prompt := getProjectEvaluationPrompt(reportText, jobTitle, ragContext)
 
 	responseText, err := s.generateWithRetry(ctx, prompt)
 	if err != nil {

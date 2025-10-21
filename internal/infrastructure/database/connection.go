@@ -2,6 +2,7 @@ package database
 
 import (
 	"evaluator/internal/config"
+	"evaluator/internal/model"
 	"fmt"
 
 	"gorm.io/driver/mysql"
@@ -23,5 +24,22 @@ func CreateConnection() (*gorm.DB, error) {
 		return nil, err
 	}
 
+	err = autoMigrate(db)
+	if err != nil {
+		return nil, err
+	}
+
 	return db, nil
+}
+
+func autoMigrate(db *gorm.DB) error {
+	err := db.AutoMigrate(
+		&model.File{},
+	)
+
+	if err != nil {
+		return err
+	}
+
+	return nil
 }

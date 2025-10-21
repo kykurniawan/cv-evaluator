@@ -6,7 +6,7 @@ import (
 	"github.com/gofiber/fiber/v2"
 )
 
-func ErrorHandler(c *fiber.Ctx, err error) error {
+func Error(c *fiber.Ctx, err error) error {
 	// Status code defaults to 500
     code := fiber.StatusInternalServerError
 

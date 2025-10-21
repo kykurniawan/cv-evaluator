@@ -4,6 +4,8 @@ import (
 	"evaluator/internal/config"
 	"evaluator/internal/handler"
 	"evaluator/internal/infrastructure/database"
+	"evaluator/internal/infrastructure/llm"
+	"evaluator/internal/infrastructure/pdf"
 	"evaluator/internal/infrastructure/storage"
 	"evaluator/internal/repository"
 	"evaluator/internal/service"
@@ -16,6 +18,8 @@ import (
 type Application struct {
 	db             *gorm.DB
 	storageService storage.Service
+	llmService     llm.Service
+	pdfService     pdf.Service
 
 	fileRepository repository.File
 	jobRepository  repository.Job
@@ -61,8 +65,17 @@ func (app *Application) initializeInfrastructure() error {
 		return err
 	}
 
+	llmService, err := llm.NewGeminiService(config.LLM().GeminiAPIKey(), config.LLM().GeminiModel())
+	if err != nil {
+		return err
+	}
+
+	pdfService := pdf.NewPDFService()
+
 	app.db = db
 	app.storageService = storageService
+	app.llmService = llmService
+	app.pdfService = pdfService
 
 	return nil
 }
@@ -73,7 +86,7 @@ func (app *Application) initializeRepositories() {
 }
 
 func (app *Application) initializeServices() {
-	app.candidateService = service.NewCandidateService(app.fileRepository, app.jobRepository, app.storageService)
+	app.candidateService = service.NewCandidateService(app.fileRepository, app.jobRepository, app.storageService, app.llmService, app.pdfService)
 }
 
 func (app *Application) registerHttpHandlers(fiberApp *fiber.App) {

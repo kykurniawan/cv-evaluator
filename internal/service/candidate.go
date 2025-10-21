@@ -4,11 +4,12 @@ import (
 	"context"
 	"database/sql"
 	"evaluator/internal/dto"
+	"evaluator/internal/infrastructure/llm"
+	"evaluator/internal/infrastructure/pdf"
 	"evaluator/internal/infrastructure/storage"
 	"evaluator/internal/model"
 	"evaluator/internal/repository"
 	"fmt"
-	"time"
 
 	"github.com/google/uuid"
 	"github.com/sirupsen/logrus"
@@ -24,13 +25,17 @@ type candidateService struct {
 	fileRepository repository.File
 	jobRepository  repository.Job
 	storageService storage.Service
+	llmService     llm.Service
+	pdfService     pdf.Service
 }
 
-func NewCandidateService(fileRepository repository.File, jobRepository repository.Job, storageService storage.Service) Candidate {
+func NewCandidateService(fileRepository repository.File, jobRepository repository.Job, storageService storage.Service, llmService llm.Service, pdfService pdf.Service) Candidate {
 	return &candidateService{
 		fileRepository: fileRepository,
 		jobRepository:  jobRepository,
 		storageService: storageService,
+		llmService:     llmService,
+		pdfService:     pdfService,
 	}
 }
 
@@ -132,22 +137,92 @@ func (s *candidateService) processEvaluation(jobID uint) {
 		return
 	}
 
-	time.Sleep(3 * time.Second)
+	cvFile, err := s.fileRepository.GetByID(ctx, job.CVFileID)
+	if err != nil {
+		logrus.WithError(err).WithField("job_id", jobID).Error("failed to get CV file")
+		s.markJobAsFailed(ctx, job)
+		return
+	}
 
-	job.CVMatchRate = sql.NullFloat64{Float64: 0.85, Valid: true}
-	job.CVFeedback = sql.NullString{String: "Strong technical background with relevant experience in backend development.", Valid: true}
-	job.ProjectScore = sql.NullFloat64{Float64: 4.2, Valid: true}
-	job.ProjectFeedback = sql.NullString{String: "Good implementation of async processing and clean code structure.", Valid: true}
-	job.OverallSummary = sql.NullString{String: "Candidate shows strong potential with solid technical skills and good project execution.", Valid: true}
+	projectFile, err := s.fileRepository.GetByID(ctx, job.ProjectReportFileID)
+	if err != nil {
+		logrus.WithError(err).WithField("job_id", jobID).Error("failed to get project report file")
+		s.markJobAsFailed(ctx, job)
+		return
+	}
+
+	cvBytes, err := s.storageService.Get(ctx, cvFile.Path)
+	if err != nil {
+		logrus.WithError(err).WithField("job_id", jobID).Error("failed to get CV from storage")
+		s.markJobAsFailed(ctx, job)
+		return
+	}
+
+	projectBytes, err := s.storageService.Get(ctx, projectFile.Path)
+	if err != nil {
+		logrus.WithError(err).WithField("job_id", jobID).Error("failed to get project report from storage")
+		s.markJobAsFailed(ctx, job)
+		return
+	}
+
+	logrus.Info("extracting cv file")
+	cvText, err := s.pdfService.ExtractText(cvBytes)
+	if err != nil {
+		logrus.WithError(err).WithField("job_id", jobID).Error("failed to extract text from CV")
+		s.markJobAsFailed(ctx, job)
+		return
+	}
+
+	logrus.Info("extracting project report file")
+	projectText, err := s.pdfService.ExtractText(projectBytes)
+	if err != nil {
+		logrus.WithError(err).WithField("job_id", jobID).Error("failed to extract text from project report")
+		s.markJobAsFailed(ctx, job)
+		return
+	}
+
+	logrus.Info("evaluating cv")
+	cvMatchRate, cvFeedback, err := s.llmService.EvaluateCV(ctx, cvText, job.JobTitle)
+	if err != nil {
+		logrus.WithError(err).WithField("job_id", jobID).Error("failed to evaluate CV")
+		s.markJobAsFailed(ctx, job)
+		return
+	}
+
+	logrus.Info("evaluating project report")
+	projectScore, projectFeedback, err := s.llmService.EvaluateProject(ctx, projectText, job.JobTitle)
+	if err != nil {
+		logrus.WithError(err).WithField("job_id", jobID).Error("failed to evaluate project")
+		s.markJobAsFailed(ctx, job)
+		return
+	}
+
+	logrus.Info("synthesizing results to get overall summary")
+	overallSummary, err := s.llmService.Synthesize(ctx, cvMatchRate, cvFeedback, projectScore, projectFeedback, job.JobTitle)
+	if err != nil {
+		logrus.WithError(err).WithField("job_id", jobID).Error("failed to synthesize results")
+		s.markJobAsFailed(ctx, job)
+		return
+	}
+
+	job.CVMatchRate = sql.NullFloat64{Float64: cvMatchRate, Valid: true}
+	job.CVFeedback = sql.NullString{String: cvFeedback, Valid: true}
+	job.ProjectScore = sql.NullFloat64{Float64: projectScore, Valid: true}
+	job.ProjectFeedback = sql.NullString{String: projectFeedback, Valid: true}
+	job.OverallSummary = sql.NullString{String: overallSummary, Valid: true}
 	job.Status = model.JobStatusCompleted
 
 	err = s.jobRepository.Update(ctx, job)
 	if err != nil {
 		logrus.WithError(err).WithField("job_id", jobID).Error("failed to update job with results")
-		job.Status = model.JobStatusFailed
-		s.jobRepository.Update(ctx, job)
+		s.markJobAsFailed(ctx, job)
 		return
 	}
 
 	logrus.WithField("job_id", jobID).Info("job completed successfully")
+}
+
+func (s *candidateService) markJobAsFailed(ctx context.Context, job *model.Job) {
+	job.Status = model.JobStatusFailed
+	s.jobRepository.Update(ctx, job)
 }

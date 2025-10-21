@@ -12,7 +12,7 @@ func Load(envFile string) {
 		envFile = ".env"
 	}
 
-	logrus.WithField("file", envFile).Debug("loading env file")
+	logrus.WithField("file", envFile).Info("loading env file")
 
 	godotenv.Load(envFile)
 
@@ -22,6 +22,11 @@ func Load(envFile string) {
 
 	databaseCfg = &database{
 		dsn: getEnv("DATABASE_DSN", ""),
+	}
+
+	llmCfg = &llm{
+		geminiAPIKey: getEnv("GEMINI_API_KEY", ""),
+		geminiModel:  getEnv("GEMINI_MODEL", "gemini-2.5-flash"),
 	}
 }
 

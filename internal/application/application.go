@@ -18,6 +18,7 @@ type Application struct {
 	storageService storage.Service
 
 	fileRepository repository.File
+	jobRepository  repository.Job
 
 	candidateService service.Candidate
 }
@@ -68,10 +69,11 @@ func (app *Application) initializeInfrastructure() error {
 
 func (app *Application) initializeRepositories() {
 	app.fileRepository = repository.NewFileRepository(app.db)
+	app.jobRepository = repository.NewJobRepository(app.db)
 }
 
 func (app *Application) initializeServices() {
-	app.candidateService = service.NewCandidateService(app.fileRepository, app.storageService)
+	app.candidateService = service.NewCandidateService(app.fileRepository, app.jobRepository, app.storageService)
 }
 
 func (app *Application) registerHttpHandlers(fiberApp *fiber.App) {

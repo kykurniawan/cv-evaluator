@@ -165,7 +165,7 @@ func (s *ragService) RetrieveContextForCV(ctx context.Context, cvText string) (s
 
 	rubricDocs, err := s.vectorStore.SearchByType(ctx, embedding, vectorstore.DocTypeCVRubric, s.cfg.SearchLimitCVRubric())
 	if err != nil {
-		return "", fmt.Errorf("failed to search CV rubric: %w", err)
+		return "", fmt.Errorf("failed to search cv rubric: %w", err)
 	}
 
 	var contextBuilder strings.Builder

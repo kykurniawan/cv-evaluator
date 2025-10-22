@@ -39,12 +39,12 @@ SERVER_AUTH_PASSWORD=      # Optional basic auth password
 DATABASE_DSN=evaluator:evaluator@tcp(localhost:3306)/evaluator?charset=utf8mb4&parseTime=True&loc=Local
 
 # Vector Store Configuration
-QDRANT_HOST=localhost
-QDRANT_PORT=6334
+VECTOR_STORE_QDRANT_HOST=localhost
+VECTOR_STORE_QDRANT_PORT=6334
 
 # LLM Configuration
-GEMINI_API_KEY=your-gemini-api-key-here
-GEMINI_MODEL=gemini-2.5-flash
+LLM_GEMINI_API_KEY=your-gemini-api-key-here
+LLM_GEMINI_MODEL=gemini-2.5-flash
 
 # MariaDB Configuration (for Docker Compose)
 MYSQL_ROOT_PASSWORD=root
@@ -66,7 +66,7 @@ MYSQL_PASSWORD=evaluator
 
    ```bash
    cp .env.example .env
-   # Edit .env and add your GEMINI_API_KEY
+   # Edit .env and add your LLM_GEMINI_API_KEY
    ```
 
 3. **Start all services**

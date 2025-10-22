@@ -12,8 +12,9 @@ import (
 )
 
 type geminiService struct {
-	client *genai.Client
-	model  string
+	client      *genai.Client
+	model       string
+	temperature float32
 }
 
 func NewGeminiService(cfg *config.LLMConfig) (Service, error) {
@@ -26,8 +27,9 @@ func NewGeminiService(cfg *config.LLMConfig) (Service, error) {
 	}
 
 	return &geminiService{
-		client: client,
-		model:  cfg.GeminiModel(),
+		client:      client,
+		model:       cfg.GeminiModel(),
+		temperature: float32(cfg.GeminiTemperature()),
 	}, nil
 }
 
@@ -36,13 +38,13 @@ func (s *geminiService) EvaluateCV(ctx context.Context, cvText, jobTitle, ragCon
 
 	responseText, err := s.generateWithRetry(ctx, prompt)
 	if err != nil {
-		return 0, "", fmt.Errorf("failed to generate CV evaluation: %w", err)
+		return 0, "", fmt.Errorf("failed to generate cv evaluation: %w", err)
 	}
 
 	var response CVEvaluationResponse
 	err = s.parseJSONResponse(responseText, &response)
 	if err != nil {
-		return 0, "", fmt.Errorf("failed to parse CV evaluation response: %w", err)
+		return 0, "", fmt.Errorf("failed to parse cv evaluation response: %w", err)
 	}
 
 	return response.MatchRate, response.Feedback, nil
@@ -116,7 +118,7 @@ func (s *geminiService) generatePlainTextWithRetry(ctx context.Context, prompt s
 
 func (s *geminiService) generate(ctx context.Context, prompt string, useJSONMode bool) (string, error) {
 	generateContentConfig := &genai.GenerateContentConfig{
-		Temperature: genai.Ptr(float32(0.1)),
+		Temperature: genai.Ptr(s.temperature),
 	}
 
 	if useJSONMode {

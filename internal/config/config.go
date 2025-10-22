@@ -28,9 +28,10 @@ func Load(envFile string) {
 	}
 
 	llmCfg = &LLMConfig{
-		geminiAPIKey: getEnv("LLM_GEMINI_API_KEY", ""),
-		geminiModel:  getEnv("LLM_GEMINI_MODEL", "gemini-2.5-flash"),
+		geminiAPIKey:         getEnv("LLM_GEMINI_API_KEY", ""),
+		geminiModel:          getEnv("LLM_GEMINI_MODEL", "gemini-2.5-flash"),
 		geminiEmbeddingModel: getEnv("LLM_GEMINI_EMBEDDING_MODEL", "text-embedding-004"),
+		geminiTemperature:    getEnvAsFloat64("LLM_GEMINI_TEMPERATURE", 0.1),
 	}
 
 	vectorstoreCfg = &VectorstoreConfig{
@@ -78,4 +79,17 @@ func getEnvAsInt(key string, defaultValue int) int {
 		return defaultValue
 	}
 	return intValue
+}
+
+func getEnvAsFloat64(key string, defaultValue float64) float64 {
+	env := os.Getenv(key)
+	if env == "" {
+		return defaultValue
+	}
+	floatValue, err := strconv.ParseFloat(env, 64)
+	if err != nil {
+		logrus.WithError(err).WithField("key", key).WithField("default", defaultValue).Warn("failed to parse env as float64, use default instead")
+		return defaultValue
+	}
+	return floatValue
 }

@@ -1,5 +1,4 @@
-version: "3.8"
-
+name: cv-evaluator
 services:
   mariadb:
     image: mariadb:11.6

@@ -141,7 +141,7 @@ func (s *candidateService) processEvaluation(jobID uint) {
 
 	cvFile, err := s.fileRepository.GetByID(ctx, job.CVFileID)
 	if err != nil {
-		logrus.WithError(err).WithField("job_id", jobID).Error("failed to get CV file")
+		logrus.WithError(err).WithField("job_id", jobID).Error("failed to get cv file")
 		s.markJobAsFailed(ctx, job)
 		return
 	}
@@ -155,7 +155,7 @@ func (s *candidateService) processEvaluation(jobID uint) {
 
 	cvBytes, err := s.storageService.Get(ctx, cvFile.Path)
 	if err != nil {
-		logrus.WithError(err).WithField("job_id", jobID).Error("failed to get CV from storage")
+		logrus.WithError(err).WithField("job_id", jobID).Error("failed to get cv from storage")
 		s.markJobAsFailed(ctx, job)
 		return
 	}
@@ -194,7 +194,7 @@ func (s *candidateService) processEvaluation(jobID uint) {
 	logrus.Info("evaluating cv")
 	cvMatchRate, cvFeedback, err := s.llmService.EvaluateCV(ctx, cvText, job.JobTitle, cvContext)
 	if err != nil {
-		logrus.WithError(err).WithField("job_id", jobID).Error("failed to evaluate CV")
+		logrus.WithError(err).WithField("job_id", jobID).Error("failed to evaluate cv")
 		s.markJobAsFailed(ctx, job)
 		return
 	}

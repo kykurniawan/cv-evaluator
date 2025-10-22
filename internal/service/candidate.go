@@ -183,7 +183,7 @@ func (s *candidateService) processEvaluation(jobID uint) {
 		return
 	}
 
-	logrus.Info("retrieving context for CV evaluation")
+	logrus.Info("retrieving context for cv evaluation")
 	cvContext, err := s.ragService.RetrieveContextForCV(ctx, cvText)
 	if err != nil {
 		logrus.WithError(err).WithField("job_id", jobID).Error("failed to retrieve context for CV")

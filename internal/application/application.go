@@ -125,5 +125,6 @@ func (app *Application) initializeServices() {
 }
 
 func (app *Application) registerHttpHandlers(fiberApp *fiber.App) {
+	handler.Health(fiberApp)
 	handler.Candidate(fiberApp, app.candidateService)
 }

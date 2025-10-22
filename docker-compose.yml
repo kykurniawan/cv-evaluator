@@ -38,10 +38,11 @@ services:
     environment:
       SERVER_PORT: 8080
       DATABASE_DSN: ${MYSQL_USER:-evaluator}:${MYSQL_PASSWORD:-evaluator}@tcp(mariadb:3306)/${MYSQL_DATABASE:-evaluator}?charset=utf8mb4&parseTime=True&loc=Local
-      QDRANT_HOST: qdrant
-      QDRANT_PORT: 6334
-      GEMINI_API_KEY: ${GEMINI_API_KEY}
-      GEMINI_MODEL: ${GEMINI_MODEL:-gemini-2.5-flash}
+      VECTOR_STORE_QDRANT_HOST: qdrant
+      VECTOR_STORE_QDRANT_PORT: 6334
+      VECTOR_STORE_COLLECTION_NAME: ground_truth
+      LLM_GEMINI_API_KEY: ${LLM_GEMINI_API_KEY}
+      LLM_GEMINI_MODEL: ${LLM_GEMINI_MODEL:-gemini-2.5-flash}
       SERVER_AUTH_USER: ${SERVER_AUTH_USER:-}
       SERVER_AUTH_PASSWORD: ${SERVER_AUTH_PASSWORD:-}
     volumes:

@@ -1,8 +1,9 @@
 package config
 
 type vectorstore struct {
-	qdrantHost string
-	qdrantPort int
+	qdrantHost     string
+	qdrantPort     int
+	collectionName string
 }
 
 var vectorstoreCfg *vectorstore
@@ -17,4 +18,8 @@ func (v *vectorstore) QdrantHost() string {
 
 func (v *vectorstore) QdrantPort() int {
 	return v.qdrantPort
+}
+
+func (v *vectorstore) CollectionName() string {
+	return v.collectionName
 }

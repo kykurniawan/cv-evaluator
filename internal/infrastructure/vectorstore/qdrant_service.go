@@ -7,20 +7,13 @@ import (
 	"github.com/qdrant/go-client/qdrant"
 )
 
-type Document struct {
-	ID    string
-	Text  string
-	Type  DocumentType
-	Score float32
-}
-
 type qdrantService struct {
 	client         *qdrant.Client
 	collectionName string
 	vectorSize     uint64
 }
 
-func NewQdrantService(host string, port int) (Service, error) {
+func NewQdrantService(host string, port int, collectionName string) (Service, error) {
 	client, err := qdrant.NewClient(&qdrant.Config{
 		Host: host,
 		Port: port,
@@ -31,7 +24,7 @@ func NewQdrantService(host string, port int) (Service, error) {
 
 	return &qdrantService{
 		client:         client,
-		collectionName: "ground_truth",
+		collectionName: collectionName,
 		vectorSize:     768,
 	}, nil
 }

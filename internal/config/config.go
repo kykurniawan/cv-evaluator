@@ -28,13 +28,18 @@ func Load(envFile string) {
 	}
 
 	llmCfg = &llm{
-		geminiAPIKey: getEnv("GEMINI_API_KEY", ""),
-		geminiModel:  getEnv("GEMINI_MODEL", "gemini-2.5-flash"),
+		geminiAPIKey: getEnv("LLM_GEMINI_API_KEY", ""),
+		geminiModel:  getEnv("LLM_GEMINI_MODEL", "gemini-2.5-flash"),
 	}
 
 	vectorstoreCfg = &vectorstore{
-		qdrantHost: getEnv("QDRANT_HOST", "localhost"),
-		qdrantPort: getEnvAsInt("QDRANT_PORT", 6334),
+		qdrantHost:     getEnv("VECTOR_STORE_QDRANT_HOST", "localhost"),
+		qdrantPort:     getEnvAsInt("VECTOR_STORE_QDRANT_PORT", 6334),
+		collectionName: getEnv("VECTOR_STORE_COLLECTION_NAME", "ground_truth"),
+	}
+
+	storageCfg = &storage{
+		localStorageBaseDir: getEnv("STORAGE_LOCAL_BASE_DIR", "storage"),
 	}
 }
 

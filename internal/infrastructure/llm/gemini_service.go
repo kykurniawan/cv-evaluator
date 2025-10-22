@@ -30,16 +30,6 @@ func NewGeminiService(apiKey string, model string) (Service, error) {
 	}, nil
 }
 
-type cvEvaluationResponse struct {
-	MatchRate float64 `json:"match_rate"`
-	Feedback  string  `json:"feedback"`
-}
-
-type projectEvaluationResponse struct {
-	Score    float64 `json:"score"`
-	Feedback string  `json:"feedback"`
-}
-
 func (s *geminiService) EvaluateCV(ctx context.Context, cvText, jobTitle, ragContext string) (float64, string, error) {
 	prompt := getCVEvaluationPrompt(cvText, jobTitle, ragContext)
 
@@ -48,7 +38,7 @@ func (s *geminiService) EvaluateCV(ctx context.Context, cvText, jobTitle, ragCon
 		return 0, "", fmt.Errorf("failed to generate CV evaluation: %w", err)
 	}
 
-	var response cvEvaluationResponse
+	var response CVEvaluationResponse
 	err = s.parseJSONResponse(responseText, &response)
 	if err != nil {
 		return 0, "", fmt.Errorf("failed to parse CV evaluation response: %w", err)
@@ -65,7 +55,7 @@ func (s *geminiService) EvaluateProject(ctx context.Context, reportText, jobTitl
 		return 0, "", fmt.Errorf("failed to generate project evaluation: %w", err)
 	}
 
-	var response projectEvaluationResponse
+	var response ProjectEvaluationResponse
 	err = s.parseJSONResponse(responseText, &response)
 	if err != nil {
 		return 0, "", fmt.Errorf("failed to parse project evaluation response: %w", err)

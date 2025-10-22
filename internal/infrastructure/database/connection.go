@@ -1,7 +1,6 @@
 package database
 
 import (
-	"evaluator/internal/config"
 	"evaluator/internal/model"
 	"fmt"
 
@@ -9,8 +8,7 @@ import (
 	"gorm.io/gorm"
 )
 
-func CreateConnection() (*gorm.DB, error) {
-	dsn := config.Database().DSN()
+func CreateConnection(dsn string) (*gorm.DB, error) {
 	if dsn == "" {
 		return nil, fmt.Errorf("database connection dsn not configured")
 	}

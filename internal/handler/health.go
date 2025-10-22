@@ -1,19 +1,15 @@
 package handler
 
 import (
+	"evaluator/internal/dto"
 	"time"
 
 	"github.com/gofiber/fiber/v2"
 )
 
-type healthResponse struct {
-	Status    string `json:"status"`
-	Timestamp string `json:"timestamp"`
-}
-
 func Health(app *fiber.App) {
 	app.Get("/health", func(c *fiber.Ctx) error {
-		return c.JSON(healthResponse{
+		return c.JSON(dto.HealthResponse{
 			Status:    "ok",
 			Timestamp: time.Now().Format(time.RFC3339),
 		})

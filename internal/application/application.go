@@ -71,12 +71,12 @@ func (app *Application) RunServer() error {
 }
 
 func (app *Application) initializeInfrastructure() error {
-	db, err := database.CreateConnection()
+	db, err := database.CreateConnection(config.Database().DSN())
 	if err != nil {
 		return err
 	}
 
-	storageService, err := storage.NewLocalStorageService("storage")
+	storageService, err := storage.NewLocalStorageService(config.Storage().LocalStorageBaseDir())
 	if err != nil {
 		return err
 	}
@@ -91,7 +91,11 @@ func (app *Application) initializeInfrastructure() error {
 		return err
 	}
 
-	vectorStore, err := vectorstore.NewQdrantService(config.Vectorstore().QdrantHost(), config.Vectorstore().QdrantPort())
+	vectorStore, err := vectorstore.NewQdrantService(
+		config.Vectorstore().QdrantHost(),
+		config.Vectorstore().QdrantPort(),
+		config.Vectorstore().CollectionName(),
+	)
 	if err != nil {
 		return err
 	}

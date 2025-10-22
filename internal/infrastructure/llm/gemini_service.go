@@ -153,7 +153,7 @@ func (s *geminiService) generate(ctx context.Context, prompt string, useJSONMode
 	return part.Text, nil
 }
 
-func (s *geminiService) parseJSONResponse(responseText string, target interface{}) error {
+func (s *geminiService) parseJSONResponse(responseText string, target any) error {
 	cleaned := strings.TrimSpace(responseText)
 	cleaned = strings.Trim(cleaned, "`")
 	cleaned = strings.TrimPrefix(cleaned, "json")

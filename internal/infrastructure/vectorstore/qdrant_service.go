@@ -20,10 +20,10 @@ type qdrantService struct {
 	vectorSize     uint64
 }
 
-func NewQdrantService(dataPath string) (Service, error) {
+func NewQdrantService(host string, port int) (Service, error) {
 	client, err := qdrant.NewClient(&qdrant.Config{
-		Host: "localhost",
-		Port: 6334,
+		Host: host,
+		Port: port,
 	})
 	if err != nil {
 		return nil, fmt.Errorf("failed to create Qdrant client: %w", err)

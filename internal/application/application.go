@@ -14,6 +14,7 @@ import (
 	"evaluator/internal/service"
 
 	"github.com/gofiber/fiber/v2"
+	"github.com/gofiber/fiber/v2/middleware/basicauth"
 	"github.com/gofiber/fiber/v2/middleware/recover"
 	"github.com/sirupsen/logrus"
 	"gorm.io/gorm"
@@ -54,9 +55,17 @@ func (app *Application) RunServer() error {
 		ErrorHandler:      handler.Error,
 	})
 
-	app.registerHttpHandlers(fiberApp)
-
 	fiberApp.Use(recover.New())
+
+	if config.Server().AuthUser() != "" && config.Server().AuthPassword() != "" {
+		fiberApp.Use(basicauth.New(basicauth.Config{
+			Users: map[string]string{
+				config.Server().AuthUser(): config.Server().AuthPassword(),
+			},
+		}))
+	}
+
+	app.registerHttpHandlers(fiberApp)
 
 	return fiberApp.Listen(":" + config.Server().Port())
 }
@@ -82,7 +91,7 @@ func (app *Application) initializeInfrastructure() error {
 		return err
 	}
 
-	vectorStore, err := vectorstore.NewQdrantService("qdrant_data")
+	vectorStore, err := vectorstore.NewQdrantService(config.Vectorstore().QdrantHost(), config.Vectorstore().QdrantPort())
 	if err != nil {
 		return err
 	}

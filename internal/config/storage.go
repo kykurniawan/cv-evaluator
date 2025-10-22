@@ -1,15 +1,15 @@
 package config
 
-var storageCfg *storage
+var storageCfg *StorageConfig
 
-type storage struct {
+type StorageConfig struct {
 	localStorageBaseDir string
 }
 
-func Storage() *storage {
+func Storage() *StorageConfig {
 	return storageCfg
 }
 
-func (d *storage) LocalStorageBaseDir() string {
+func (d *StorageConfig) LocalStorageBaseDir() string {
 	return d.localStorageBaseDir
 }

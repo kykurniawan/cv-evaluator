@@ -1,20 +1,25 @@
 package config
 
-type llm struct {
-	geminiAPIKey string
-	geminiModel  string
+type LLMConfig struct {
+	geminiAPIKey         string
+	geminiModel          string
+	geminiEmbeddingModel string
 }
 
-var llmCfg *llm
+var llmCfg *LLMConfig
 
-func LLM() *llm {
+func LLM() *LLMConfig {
 	return llmCfg
 }
 
-func (l *llm) GeminiAPIKey() string {
+func (l *LLMConfig) GeminiAPIKey() string {
 	return l.geminiAPIKey
 }
 
-func (l *llm) GeminiModel() string {
+func (l *LLMConfig) GeminiModel() string {
 	return l.geminiModel
+}
+
+func (l *LLMConfig) GeminiEmbeddingModel() string {
+	return l.geminiEmbeddingModel
 }

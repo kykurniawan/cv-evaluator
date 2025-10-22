@@ -3,6 +3,7 @@ package llm
 import (
 	"context"
 	"encoding/json"
+	"evaluator/internal/config"
 	"fmt"
 	"strings"
 	"time"
@@ -15,10 +16,10 @@ type geminiService struct {
 	model  string
 }
 
-func NewGeminiService(apiKey string, model string) (Service, error) {
+func NewGeminiService(cfg *config.LLMConfig) (Service, error) {
 	ctx := context.Background()
 	client, err := genai.NewClient(ctx, &genai.ClientConfig{
-		APIKey: apiKey,
+		APIKey: cfg.GeminiAPIKey(),
 	})
 	if err != nil {
 		return nil, fmt.Errorf("failed to create Gemini client: %w", err)
@@ -26,7 +27,7 @@ func NewGeminiService(apiKey string, model string) (Service, error) {
 
 	return &geminiService{
 		client: client,
-		model:  model,
+		model:  cfg.GeminiModel(),
 	}, nil
 }
 

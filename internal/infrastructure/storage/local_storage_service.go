@@ -2,6 +2,7 @@ package storage
 
 import (
 	"context"
+	"evaluator/internal/config"
 	"fmt"
 	"os"
 	"path/filepath"
@@ -11,13 +12,13 @@ type LocalStorageService struct {
 	BaseDir string
 }
 
-func NewLocalStorageService(baseDir string) (*LocalStorageService, error) {
-	if err := os.MkdirAll(baseDir, 0755); err != nil {
+func NewLocalStorageService(cfg *config.StorageConfig) (*LocalStorageService, error) {
+	if err := os.MkdirAll(cfg.LocalStorageBaseDir(), 0755); err != nil {
 		return nil, fmt.Errorf("failed to create base directory: %w", err)
 	}
 
 	return &LocalStorageService{
-		BaseDir: baseDir,
+		BaseDir: cfg.LocalStorageBaseDir(),
 	}, nil
 }
 

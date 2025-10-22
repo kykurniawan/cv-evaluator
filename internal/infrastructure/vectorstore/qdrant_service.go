@@ -2,6 +2,7 @@ package vectorstore
 
 import (
 	"context"
+	"evaluator/internal/config"
 	"fmt"
 
 	"github.com/qdrant/go-client/qdrant"
@@ -13,10 +14,10 @@ type qdrantService struct {
 	vectorSize     uint64
 }
 
-func NewQdrantService(host string, port int, collectionName string) (Service, error) {
+func NewQdrantService(cfg *config.VectorstoreConfig) (Service, error) {
 	client, err := qdrant.NewClient(&qdrant.Config{
-		Host: host,
-		Port: port,
+		Host: cfg.QdrantHost(),
+		Port: cfg.QdrantPort(),
 	})
 	if err != nil {
 		return nil, fmt.Errorf("failed to create Qdrant client: %w", err)
@@ -24,7 +25,7 @@ func NewQdrantService(host string, port int, collectionName string) (Service, er
 
 	return &qdrantService{
 		client:         client,
-		collectionName: collectionName,
+		collectionName: cfg.CollectionName(),
 		vectorSize:     768,
 	}, nil
 }

@@ -2,6 +2,7 @@ package embedding
 
 import (
 	"context"
+	"evaluator/internal/config"
 	"fmt"
 
 	"google.golang.org/genai"
@@ -12,10 +13,10 @@ type geminiEmbeddingService struct {
 	model  string
 }
 
-func NewGeminiEmbeddingService(apiKey string) (Service, error) {
+func NewGeminiEmbeddingService(cfg *config.LLMConfig) (Service, error) {
 	ctx := context.Background()
 	client, err := genai.NewClient(ctx, &genai.ClientConfig{
-		APIKey: apiKey,
+		APIKey: cfg.GeminiAPIKey(),
 	})
 	if err != nil {
 		return nil, fmt.Errorf("failed to create Gemini client: %w", err)
@@ -23,7 +24,7 @@ func NewGeminiEmbeddingService(apiKey string) (Service, error) {
 
 	return &geminiEmbeddingService{
 		client: client,
-		model:  "text-embedding-004",
+		model:  cfg.GeminiEmbeddingModel(),
 	}, nil
 }
 

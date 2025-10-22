@@ -1,25 +1,25 @@
 package config
 
-var serverCfg *server
+var serverCfg *ServerConfig
 
-type server struct {
+type ServerConfig struct {
 	port         string
 	authUser     string
 	authPassword string
 }
 
-func Server() *server {
+func Server() *ServerConfig {
 	return serverCfg
 }
 
-func (s *server) Port() string {
+func (s *ServerConfig) Port() string {
 	return s.port
 }
 
-func (s *server) AuthUser() string {
+func (s *ServerConfig) AuthUser() string {
 	return s.authUser
 }
 
-func (s *server) AuthPassword() string {
+func (s *ServerConfig) AuthPassword() string {
 	return s.authPassword
 }

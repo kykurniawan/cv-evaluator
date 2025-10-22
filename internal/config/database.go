@@ -1,15 +1,15 @@
 package config
 
-var databaseCfg *database
+var databaseCfg *DatabaseConfig
 
-type database struct {
+type DatabaseConfig struct {
 	dsn string
 }
 
-func Database() *database {
+func Database() *DatabaseConfig {
 	return databaseCfg
 }
 
-func (d *database) DSN() string {
+func (d *DatabaseConfig) DSN() string {
 	return d.dsn
 }

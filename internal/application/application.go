@@ -71,31 +71,27 @@ func (app *Application) RunServer() error {
 }
 
 func (app *Application) initializeInfrastructure() error {
-	db, err := database.CreateConnection(config.Database().DSN())
+	db, err := database.CreateConnection(config.Database())
 	if err != nil {
 		return err
 	}
 
-	storageService, err := storage.NewLocalStorageService(config.Storage().LocalStorageBaseDir())
+	storageService, err := storage.NewLocalStorageService(config.Storage())
 	if err != nil {
 		return err
 	}
 
-	llmService, err := llm.NewGeminiService(config.LLM().GeminiAPIKey(), config.LLM().GeminiModel())
+	llmService, err := llm.NewGeminiService(config.LLM())
 	if err != nil {
 		return err
 	}
 
-	embeddingService, err := embedding.NewGeminiEmbeddingService(config.LLM().GeminiAPIKey())
+	embeddingService, err := embedding.NewGeminiEmbeddingService(config.LLM())
 	if err != nil {
 		return err
 	}
 
-	vectorStore, err := vectorstore.NewQdrantService(
-		config.Vectorstore().QdrantHost(),
-		config.Vectorstore().QdrantPort(),
-		config.Vectorstore().CollectionName(),
-	)
+	vectorStore, err := vectorstore.NewQdrantService(config.Vectorstore())
 	if err != nil {
 		return err
 	}
@@ -118,7 +114,7 @@ func (app *Application) initializeRepositories() {
 }
 
 func (app *Application) initializeServices() {
-	app.ragService = service.NewRAGService(app.embeddingService, app.vectorStore, app.pdfService, "ground_truth")
+	app.ragService = service.NewRAGService(app.embeddingService, app.vectorStore, app.pdfService, config.RAG())
 	app.candidateService = service.NewCandidateService(app.fileRepository, app.jobRepository, app.storageService, app.llmService, app.pdfService, app.ragService)
 
 	ctx := context.Background()

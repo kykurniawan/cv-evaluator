@@ -1,25 +1,25 @@
 package config
 
-type vectorstore struct {
+type VectorstoreConfig struct {
 	qdrantHost     string
 	qdrantPort     int
 	collectionName string
 }
 
-var vectorstoreCfg *vectorstore
+var vectorstoreCfg *VectorstoreConfig
 
-func Vectorstore() *vectorstore {
+func Vectorstore() *VectorstoreConfig {
 	return vectorstoreCfg
 }
 
-func (v *vectorstore) QdrantHost() string {
+func (v *VectorstoreConfig) QdrantHost() string {
 	return v.qdrantHost
 }
 
-func (v *vectorstore) QdrantPort() int {
+func (v *VectorstoreConfig) QdrantPort() int {
 	return v.qdrantPort
 }
 
-func (v *vectorstore) CollectionName() string {
+func (v *VectorstoreConfig) CollectionName() string {
 	return v.collectionName
 }
